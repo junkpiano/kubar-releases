@@ -44,10 +44,10 @@ Each one the cluster has gets a section with its resources, failing ones first. 
 
 `kubar get [<entry>]` prints the same in a terminal.
 
-## Clusters that don't allow personal accounts
+## Signing in as a role or service account
 
-If your organisation lets only service accounts, IAM roles or service principals reach a cluster, add
-a kubeconfig context that signs in as one and pick it in Kubar. [docs/service-accounts.md](docs/service-accounts.md)
-shows how on GKE, EKS and AKS.
+To have Kubar act as an AWS IAM role, a Google service account or an Azure service principal, add a
+kubeconfig context that signs in as it and pick that context in Kubar.
+[docs/service-accounts.md](docs/service-accounts.md) shows how on EKS, GKE and AKS.
 
 This repository only hosts the builds; the source is not public.
