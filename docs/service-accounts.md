@@ -1,10 +1,22 @@
-# Clusters that don't allow personal accounts
+# Signing in as a role or service account
 
-Some organisations let only non-human identities reach a cluster's API, through context-aware or
-conditional access. Examples are a Google service account, an AWS IAM role or an Azure service
-principal. Kubar has no login of its own: it runs `kubectl` with your kubeconfig. So add a context
-whose user signs in as such an identity, and pick that context in Kubar. The sections below do this
-for GKE, EKS and AKS.
+Kubar has no login of its own: it runs `kubectl` with your kubeconfig. To have it act as an AWS IAM
+role, a Google service account or an Azure service principal instead of as you, add a kubeconfig
+context whose user signs in as that identity, and pick the context in Kubar. The sections below do
+this for EKS, GKE and AKS.
+
+How usual this is depends on the cloud:
+
+- **EKS:** assuming a role is the normal way people reach a cluster, often through IAM Identity
+  Center.
+- **GKE:** impersonating a service account is done for least privilege or break-glass access.
+- **AKS:** signing in as a service principal is rare for people; it is meant for automation.
+
+**If your own account is refused, check the rule first.** Most organisations allow personal accounts
+only from a managed device, a certain network or with MFA, through context-aware or conditional
+access. The fix is then usually the device or the network (enrolling the Mac, connecting the VPN),
+not a service account. Working as a service account can also break your organisation's policy, and
+it hides who did what. Use it only when the people who run the cluster agree.
 
 These apply to all three:
 
@@ -25,26 +37,6 @@ These apply to all three:
 - **Permissions:** Kubar's restart and delete buttons act with all of the identity's permissions, and
   audit logs name the identity. Use the least powerful one that does the job, and remove the context
   and user with `kubectl config delete-context` and `delete-user` when you no longer need them.
-
-## GKE: impersonate a service account
-
-```sh
-kubectl config set-credentials my-sa \
-  --exec-api-version=client.authentication.k8s.io/v1beta1 \
-  --exec-command=gke-gcloud-auth-plugin \
-  --exec-interactive-mode=Never \
-  --exec-env=CLOUDSDK_AUTH_IMPERSONATE_SERVICE_ACCOUNT=<name>@<project>.iam.gserviceaccount.com
-kubectl config set-context my-cluster-sa --cluster=<cluster entry> --user=my-sa
-```
-
-- Before that:
-  - sign in with `gcloud auth login`, since impersonation starts from your account
-  - have the role `roles/iam.serviceAccountTokenCreator` on the service account, in a project with
-    the IAM Service Account Credentials API enabled
-  - have the cluster entry from `gcloud container clusters get-credentials`
-- **Unauthorized** after it worked: `gke-gcloud-auth-plugin` keeps its token in one cache file, and a
-  call with your own account can replace it. Delete `~/.kube/gke_gcloud_auth_plugin_cache` and
-  refresh.
 
 ## EKS: assume an IAM role
 
@@ -71,6 +63,26 @@ aws eks update-kubeconfig --name <cluster> --region <region> \
 - If your own profile uses IAM Identity Center, run `aws sso login --profile <your profile>` when its
   session ends. Kubar then shows the AWS CLI's error until you do.
 - Each kubectl call runs `aws eks get-token`. On a slow link this can come close to Kubar's timeout.
+
+## GKE: impersonate a service account
+
+```sh
+kubectl config set-credentials my-sa \
+  --exec-api-version=client.authentication.k8s.io/v1beta1 \
+  --exec-command=gke-gcloud-auth-plugin \
+  --exec-interactive-mode=Never \
+  --exec-env=CLOUDSDK_AUTH_IMPERSONATE_SERVICE_ACCOUNT=<name>@<project>.iam.gserviceaccount.com
+kubectl config set-context my-cluster-sa --cluster=<cluster entry> --user=my-sa
+```
+
+- Before that:
+  - sign in with `gcloud auth login`, since impersonation starts from your account
+  - have the role `roles/iam.serviceAccountTokenCreator` on the service account, in a project with
+    the IAM Service Account Credentials API enabled
+  - have the cluster entry from `gcloud container clusters get-credentials`
+- **Unauthorized** after it worked: `gke-gcloud-auth-plugin` keeps its token in one cache file, and a
+  call with your own account can replace it. Delete `~/.kube/gke_gcloud_auth_plugin_cache` and
+  refresh.
 
 ## AKS: sign in as a service principal
 
