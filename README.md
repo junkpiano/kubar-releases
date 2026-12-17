@@ -46,50 +46,8 @@ Each one the cluster has gets a section with its resources, failing ones first. 
 
 ## Clusters that don't allow personal accounts
 
-Some organisations let only service accounts reach a cluster's API, through context-aware or
-conditional access. Kubar has no login of its own: it runs `kubectl` with your kubeconfig. So add a
-context whose user signs in as a service account, and pick that context in Kubar.
-
-On GKE, impersonate the service account:
-
-```sh
-kubectl config set-credentials my-sa \
-  --exec-api-version=client.authentication.k8s.io/v1beta1 \
-  --exec-command=gke-gcloud-auth-plugin \
-  --exec-interactive-mode=Never \
-  --exec-env=CLOUDSDK_AUTH_IMPERSONATE_SERVICE_ACCOUNT=<name>@<project>.iam.gserviceaccount.com
-kubectl config set-context my-cluster-sa --cluster=<cluster entry> --user=my-sa
-```
-
-- Before that:
-  - sign in with `gcloud auth login`, since impersonation starts from your account
-  - have the role `roles/iam.serviceAccountTokenCreator` on the service account, in a project
-    with the IAM Service Account Credentials API enabled
-  - be able to reach the endpoint (VPN, for example)
-  - have the cluster entry from `gcloud container clusters get-credentials`
-- Put the variable in the kubeconfig with `--exec-env`, as above, not in your shell. Apps opened from
-  Finder don't see variables you export in a terminal.
-- Kubar looks for credential plugins on PATH and in these places:
-  - `/opt/homebrew/bin` and `/usr/local/bin`
-  - `share/google-cloud-sdk/bin` under either of them
-  - `~/google-cloud-sdk/bin` and `~/.local/bin`
-  - `/opt/zerobrew/bin`
-
-  If yours is elsewhere, give its full path to `--exec-command`.
-- Check it in a terminal with `kubectl --context my-cluster-sa auth whoami`. It should name the
-  service account (this needs kubectl 1.27 or later and a cluster on 1.28 or later).
-- **Unauthorized** after it worked: `gke-gcloud-auth-plugin` keeps one cached token for all contexts,
-  and a call with your own account replaces it. Delete `~/.kube/gke_gcloud_auth_plugin_cache` and
-  refresh.
-- **Timed out**: Kubar waits 5 seconds for most kubectl calls, including the connection check. A slow
-  token refresh or VPN can hit that; refresh again.
-
-Other clouds work the same way, with the role in the user entry. On EKS, for example, use
-`--exec-command=aws`, with `eks`, `get-token`, `--cluster-name`, `<name>`, `--role-arn` and `<role ARN>`
-each passed as its own `--exec-arg`.
-
-Kubar's restart and delete buttons act with the service account's permissions, and audit logs name
-the service account. Use the least powerful service account that does the job. When you no longer
-need it, run `kubectl config delete-context my-cluster-sa` and `kubectl config delete-user my-sa`.
+If your organisation lets only service accounts, IAM roles or service principals reach a cluster, add
+a kubeconfig context that signs in as one and pick it in Kubar. [docs/service-accounts.md](docs/service-accounts.md)
+shows how on GKE, EKS and AKS.
 
 This repository only hosts the builds; the source is not public.
