@@ -38,6 +38,8 @@ These apply to all three:
   audit logs name the identity. Use the least powerful one that does the job, and remove the context
   and user with `kubectl config delete-context` and `delete-user` when you no longer need them.
 
+Sources: [Kubernetes: client-go credential plugins](https://kubernetes.io/docs/reference/access-authn-authz/authentication/#client-go-credential-plugins), [kubectl config set-credentials](https://kubernetes.io/docs/reference/kubectl/generated/kubectl_config/kubectl_config_set-credentials/), [kubectl auth whoami](https://kubernetes.io/docs/reference/kubectl/generated/kubectl_auth/kubectl_auth_whoami/), [Google Cloud: context-aware access](https://docs.cloud.google.com/chrome-enterprise-premium/docs/overview), [Microsoft Entra Conditional Access](https://learn.microsoft.com/en-us/entra/identity/conditional-access/overview).
+
 ## EKS: assume an IAM role
 
 Add a profile for the role to `~/.aws/config`:
@@ -64,6 +66,8 @@ aws eks update-kubeconfig --name <cluster> --region <region> \
   session ends. Kubar then shows the AWS CLI's error until you do.
 - Each kubectl call runs `aws eks get-token`. On a slow link this can come close to Kubar's timeout.
 
+Sources: [AWS CLI: use an IAM role](https://docs.aws.amazon.com/cli/latest/userguide/cli-configure-role.html), [aws eks update-kubeconfig](https://docs.aws.amazon.com/cli/latest/reference/eks/update-kubeconfig.html), [EKS: connect kubectl](https://docs.aws.amazon.com/eks/latest/userguide/create-kubeconfig.html), [EKS access entries](https://docs.aws.amazon.com/eks/latest/userguide/access-entries.html), [AWS CLI: IAM Identity Center](https://docs.aws.amazon.com/cli/latest/userguide/cli-configure-sso.html).
+
 ## GKE: impersonate a service account
 
 ```sh
@@ -83,6 +87,8 @@ kubectl config set-context my-cluster-sa --cluster=<cluster entry> --user=my-sa
 - **Unauthorized** after it worked: `gke-gcloud-auth-plugin` keeps its token in one cache file, and a
   call with your own account can replace it. Delete `~/.kube/gke_gcloud_auth_plugin_cache` and
   refresh.
+
+Sources: [Google Cloud: service account impersonation](https://docs.cloud.google.com/docs/authentication/use-service-account-impersonation), [roles for service account impersonation](https://docs.cloud.google.com/iam/docs/service-account-permissions), [GKE: kubectl access and gke-gcloud-auth-plugin](https://docs.cloud.google.com/kubernetes-engine/docs/how-to/cluster-access-for-kubectl), [gcloud properties as environment variables](https://docs.cloud.google.com/sdk/docs/properties).
 
 ## AKS: sign in as a service principal
 
@@ -115,3 +121,5 @@ kubectl config set-context my-cluster-sp --cluster=<cluster entry> --user=my-sp
   plain text in the kubeconfig. Keep the `.pfx` file readable only by you (`chmod 600`).
 - **Unauthorized** after a change on the Azure side: delete `~/.kube/cache/kubelogin`, if it exists, and
   refresh.
+
+Sources: [kubelogin: service principal login](https://azure.github.io/kubelogin/concepts/login-modes/sp.html), [kubelogin: install](https://azure.github.io/kubelogin/install.html), [AKS: kubelogin authentication](https://learn.microsoft.com/en-us/azure/aks/kubelogin-authentication), [AKS: Azure RBAC for Kubernetes](https://learn.microsoft.com/en-us/azure/aks/entra-id-authorization).
