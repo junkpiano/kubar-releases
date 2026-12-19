@@ -20,7 +20,8 @@ Kubar runs your own `kubectl` and kubeconfig, so every way you sign in to a clus
 Downloads are on the [latest release](https://github.com/junkpiano/kubar-releases/releases/latest):
 
 - **macOS**: `Kubar.dmg`. Open it and drag Kubar to Applications. Signed with a Developer ID and notarized by Apple.
-- **Linux**: `kubar-linux-x86_64.tar.gz` or `kubar-linux-aarch64.tar.gz`, a static binary with no dependencies.
+- **Linux**: the `kubar` command line only (no menu bar app). `kubar-linux-x86_64.tar.gz` or
+  `kubar-linux-aarch64.tar.gz`, a static binary with no dependencies.
   It needs `kubectl` on PATH.
 
   ```sh
@@ -28,7 +29,7 @@ Downloads are on the [latest release](https://github.com/junkpiano/kubar-release
   ./kubar --help
   ```
 
-Betas are on the [releases page](https://github.com/junkpiano/kubar-releases/releases), marked Pre-release. The latest is v1.2.0-beta.6, built from commit `c3e845c`.
+Betas are on the [releases page](https://github.com/junkpiano/kubar-releases/releases), marked Pre-release. The latest is v1.2.0-beta.7, built from commit `c36b41b`.
 
 ## Pinning custom resources
 
