@@ -20,8 +20,8 @@ Kubar runs your own `kubectl` and kubeconfig, so every way you sign in to a clus
 Downloads are on the [latest release](https://github.com/junkpiano/kubar-releases/releases/latest):
 
 - **macOS**: `Kubar.dmg`. Open it and drag Kubar to Applications. Signed with a Developer ID and notarized by Apple.
-- **Linux**: the `kubar` command line only (no menu bar app). `kubar-linux-x86_64.tar.gz` or
-  `kubar-linux-aarch64.tar.gz`, a static binary with no dependencies.
+- **Linux (CLI only)**: `kubar-linux-x86_64.tar.gz` or `kubar-linux-aarch64.tar.gz`, the `kubar` command line
+  as a static binary with no dependencies. There is no menu bar app for Linux.
   It needs `kubectl` on PATH.
 
   ```sh
