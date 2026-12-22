@@ -29,7 +29,7 @@ Downloads are on the [latest release](https://github.com/junkpiano/kubar-release
   ./kubar --help
   ```
 
-Betas are on the [releases page](https://github.com/junkpiano/kubar-releases/releases), marked Pre-release. The latest is v1.2.0-beta.7, built from commit `c36b41b`.
+Betas are on the [releases page](https://github.com/junkpiano/kubar-releases/releases), marked Pre-release. The latest is v1.2.0-beta.8, built from commit `cc34b63`.
 
 ## Pinning custom resources
 
